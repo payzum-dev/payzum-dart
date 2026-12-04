@@ -1,0 +1,88 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: analyze, format and test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.3.0
+        with:
+          persist-credentials: false
+
+      - uses: dart-lang/setup-dart@e630b99d28a3b71860378cafdc2a067c71107f94 # v1.7.2
+        with:
+          sdk: stable
+
+      - run: dart pub get
+      - name: Format
+        run: dart format --output=none --set-exit-if-changed .
+      - name: Analyze
+        run: dart analyze --fatal-infos
+      - name: Test
+        run: dart test --reporter expanded
+
+      - name: Package score
+        run: dart pub publish --dry-run
+
+  conformance:
+    name: cross-language conformance
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the SDK
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.3.0
+        with:
+          path: sdks/payzum-dart
+          persist-credentials: false
+
+      - name: Check out the conformance harness
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.3.0
+        with:
+          repository: payzum-dev/payzum-conformance
+          ref: v0.1.5
+          path: sdks/payzum-conformance
+          persist-credentials: false
+
+      - name: Check out the shared vectors
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.3.0
+        with:
+          repository: payzum-dev/payzum-openapi
+          path: sdks/payzum-openapi
+          persist-credentials: false
+
+      - uses: dart-lang/setup-dart@e630b99d28a3b71860378cafdc2a067c71107f94 # v1.7.2
+        with:
+          sdk: stable
+
+      - uses: actions/setup-node@1d0ff469b7ec7b3cb9d8673fde0c81c44821de2a # v4.2.0
+        with:
+          node-version: '22'
+
+      - name: Run the Dart runner against the fake API
+        env:
+          CONFORMANCE_URL: https://localhost:8443
+          CONFORMANCE_SDKS_ROOT: ${{ github.workspace }}/sdks
+        run: |
+          cd sdks/payzum-conformance
+          ./certs/gen.sh
+          node server/server.mjs &
+          for _ in $(seq 1 50); do
+            curl -sS --cacert certs/ca.crt "$CONFORMANCE_URL/v1/status" >/dev/null 2>&1 && break
+            sleep 0.2
+          done
+          cd runners/dart
+          dart pub get
+          CONFORMANCE_REPORT="$RUNNER_TEMP/report.json" dart run bin/conformance.dart >/dev/null
+          node ../../compare.mjs "$RUNNER_TEMP/report.json"

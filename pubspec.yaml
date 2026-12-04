@@ -1,0 +1,19 @@
+name: payzum
+description: Official Dart SDK for the Payzum crypto payment API. Non-custodial crypto and stablecoin payments with exact decimal amounts, verified webhooks and a retry policy that cannot double-charge.
+version: 0.1.0
+repository: https://github.com/payzum-dev/payzum-dart
+homepage: https://payzum.com
+publish_to: https://pub.dev
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  # HMAC is not in dart:core or dart:io, and hand-rolling SHA-512 here would be
+  # exactly the kind of crypto a payment SDK should not invent. This is the Dart
+  # team's own package, with no transitive dependencies.
+  crypto: ^3.0.3
+
+dev_dependencies:
+  lints: ^4.0.0
+  test: ^1.25.0
