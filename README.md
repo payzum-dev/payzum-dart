@@ -4,6 +4,10 @@ Non-custodial crypto and stablecoin payments for Dart and Flutter applications.
 The SDK owns the four things that break payment integrations: webhook signature
 verification, exact decimal amounts, the retry policy, and the status vocabulary.
 
+**Docs** · https://merchant.payzum.com/docs  
+**Site** · https://payzum.com  
+**Agent index** · https://merchant.payzum.com/llms.txt
+
 ```yaml
 dependencies:
   payzum: ^0.1.0

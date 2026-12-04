@@ -4,6 +4,14 @@ All notable changes to the Payzum Dart SDK are documented here.
 This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.1] — 2026-12-04
+
+### Changed
+- Package metadata now points at the documentation
+  (`merchant.payzum.com/docs`) and the issue tracker, and the README links the
+  docs, the site and the agent index. Nothing in the library changed; 0.1.1
+  exists so the published page carries those links.
+
 ## [0.1.0] — 2026-12-04
 
 ### Added
