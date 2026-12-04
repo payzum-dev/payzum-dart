@@ -3,7 +3,6 @@ description: Official Dart SDK for the Payzum crypto payment API. Non-custodial 
 version: 0.1.0
 repository: https://github.com/payzum-dev/payzum-dart
 homepage: https://payzum.com
-publish_to: https://pub.dev
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
